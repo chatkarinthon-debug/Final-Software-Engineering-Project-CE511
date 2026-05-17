@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบจองห้องเรียน | มหาวิทยาลัย</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink:       #111111;
+    --ink-soft:  #444444;
+    --ink-muted: #888888;
+    --ink-faint: #bbbbbb;
+    --paper:     #fafafa;
+    --paper-2:   #f2f2f0;
+    --paper-3:   #e8e8e5;
+    --white:     #ffffff;
+    --line:      #d8d8d4;
+
+    --success:      #2a7a4b;
+    --success-soft: #e8f5ee;
+    --danger:       #9b2335;
+    --danger-soft:  #f9eaec;
+    --warn:         #8a5a00;
+    --warn-soft:    #fdf5e0;
+
+    --r-sm: 10px;
+    --r-md: 16px;
+    --r-lg: 22px;
+    --r-xl: 30px;
+
+    --sh-sm: 0 2px 8px rgba(0,0,0,0.06);
+    --sh-md: 0 6px 24px rgba(0,0,0,0.09);
+    --sh-lg: 0 16px 48px rgba(0,0,0,0.13);
+    --sh-lift: 0 20px 60px rgba(0,0,0,0.16);
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: 'Noto Sans Thai', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── NAV ── */
+  nav {
+    background: var(--ink);
+    padding: 0 2.5rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 68px;
+    position: sticky; top:0; z-index:100;
+    border-bottom: 1px solid #222;
+  }
+
+  .nav-brand { display:flex; align-items:center; gap:16px; color:var(--white); }
+  .nav-logo {
+    width:40px; height:40px;
+    border: 1.5px solid rgba(255,255,255,0.35);
+    border-radius:10px;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Cormorant Garamond',serif;
+    font-size:20px; font-weight:700; color:var(--white);
+    letter-spacing:-0.02em;
+  }
+  .nav-title {
+    font-family:'Cormorant Garamond',serif;
+    font-size:20px; font-weight:600; letter-spacing:0.01em; color:var(--white);
+  }
+  .nav-sub { font-size:11px; color:rgba(255,255,255,0.45); margin-top:2px; letter-spacing:0.04em; }
+
+  .nav-user { display:flex; align-items:center; gap:12px; }
+  .role-badge {
+    padding:5px 14px;
+    border:1px solid rgba(255,255,255,0.25);
+    border-radius:100px;
+    font-size:11px; font-weight:600; color:rgba(255,255,255,0.8);
+    letter-spacing:0.06em; text-transform:uppercase;
+  }
+  .nav-name { font-size:13px; font-weight:600; color:rgba(255,255,255,0.85); }
+  .avatar {
+    width:36px; height:36px; border-radius:50%;
+    background:rgba(255,255,255,0.1);
+    border:1.5px solid rgba(255,255,255,0.25);
+    display:flex; align-items:center; justify-content:center;
+    font-size:13px; font-weight:700; color:var(--white);
+  }
+  .btn-logout {
+    border:1px solid rgba(255,255,255,0.2); background:transparent; color:rgba(255,255,255,0.7);
+    padding:6px 14px; border-radius:8px; cursor:pointer; font-size:12px; font-weight:600;
+    font-family:inherit; transition:all 0.2s; letter-spacing:0.03em;
+  }
+  .btn-logout:hover { background:rgba(255,255,255,0.1); color:var(--white); }
+
+  /* ── HERO ── */
+  .hero {
+    background: var(--ink);
+    padding: 3.5rem 0 5.5rem;
+    color: var(--white);
+    position:relative; overflow:hidden;
+  }
+  .hero-grid-overlay {
+    position:absolute; inset:0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.03) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,255,255,0.03) 1px,transparent 1px);
+    background-size:60px 60px;
+  }
+  .hero-content { position:relative; z-index:1; text-align:center; }
+  .hero-eyebrow {
+    display:inline-block;
+    font-size:11px; font-weight:600; letter-spacing:0.15em; text-transform:uppercase;
+    color:rgba(255,255,255,0.45); margin-bottom:16px;
+    border:1px solid rgba(255,255,255,0.15);
+    padding:5px 18px; border-radius:100px;
+  }
+  .hero h1 {
+    font-family:'Cormorant Garamond',serif;
+    font-size:48px; font-weight:600; letter-spacing:-0.02em;
+    color:var(--white); margin-bottom:12px; line-height:1.15;
+  }
+  .hero p { font-size:15px; color:rgba(255,255,255,0.5); font-weight:300; }
+
+  .container { max-width:1240px; margin:0 auto; padding:0 1.75rem; }
+
+  /* ── CLOCK CARD ── */
+  .stats-wrapper { max-width:480px; margin:-40px auto 2.5rem; position:relative; z-index:10; padding:0 1.75rem; }
+  .stats-bar {
+    background:var(--white);
+    border-radius:var(--r-xl);
+    box-shadow:var(--sh-md);
+    padding:1.75rem 2rem;
+    text-align:center;
+    border:1px solid var(--line);
+  }
+  .realtime-clock {
+    font-family:'DM Mono',monospace;
+    font-size:38px; font-weight:500; color:var(--ink); letter-spacing:3px; line-height:1;
+  }
+  .realtime-date { font-size:13px; color:var(--ink-muted); margin-top:8px; font-weight:500; }
+
+  /* ── TABS ── */
+  .tabs-wrapper { margin-bottom:2rem; display:flex; justify-content:center; }
+  .tabs {
+    display:inline-flex;
+    background:var(--white);
+    padding:6px;
+    border-radius:100px;
+    box-shadow:var(--sh-sm);
+    gap:4px;
+    border:1px solid var(--line);
+  }
+  .tab-btn {
+    padding:10px 22px;
+    font-size:13px; font-weight:600; color:var(--ink-muted);
+    background:transparent; border:none; border-radius:100px;
+    cursor:pointer; transition:all 0.25s; font-family:inherit;
+    display:flex; align-items:center; gap:7px; letter-spacing:0.01em;
+  }
+  .tab-btn:hover { color:var(--ink); background:var(--paper-2); }
+  .tab-btn.active { color:var(--white); background:var(--ink); box-shadow:0 2px 10px rgba(0,0,0,0.18); }
+
+  /* ── FILTER BAR ── */
+  .filter-bar {
+    background:var(--white);
+    border-radius:var(--r-xl);
+    padding:1.5rem 1.75rem;
+    display:flex; gap:1rem; align-items:flex-end; flex-wrap:wrap;
+    margin-bottom:2rem;
+    box-shadow:var(--sh-sm);
+    border:1px solid var(--line);
+  }
+  .filter-group { display:flex; flex-direction:column; gap:6px; flex:1; min-width:140px; }
+  .filter-group label { font-size:10px; font-weight:700; color:var(--ink-muted); text-transform:uppercase; letter-spacing:0.08em; }
+  .filter-group input, .filter-group select {
+    padding:11px 14px;
+    border:1px solid var(--line);
+    border-radius:var(--r-sm);
+    font-size:13px; color:var(--ink); font-family:inherit;
+    background:var(--paper);
+    transition:all 0.2s; outline:none; cursor:pointer;
+  }
+  .filter-group input:focus, .filter-group select:focus {
+    background:var(--white); border-color:var(--ink);
+    box-shadow:0 0 0 3px rgba(0,0,0,0.07);
+  }
+  .checkbox-row {
+    display:flex; gap:10px; align-items:center;
+    background:var(--paper); border:1px solid var(--line);
+    border-radius:var(--r-sm); padding:0 14px; height:44px; flex-wrap:wrap;
+  }
+  .checkbox-row label {
+    cursor:pointer; display:flex; align-items:center; gap:5px;
+    font-size:12px; font-weight:600; color:var(--ink-soft);
+    text-transform:none; letter-spacing:0;
+  }
+  .checkbox-row input[type=checkbox] { width:14px; height:14px; accent-color:var(--ink); }
+  .btn-search {
+    padding:11px 26px; background:var(--ink); color:var(--white);
+    border:none; border-radius:var(--r-sm); font-size:13px; font-weight:600;
+    cursor:pointer; font-family:inherit; transition:all 0.25s;
+    display:flex; align-items:center; gap:7px; height:44px; white-space:nowrap;
+    letter-spacing:0.02em;
+  }
+  .btn-search:hover { background:#333; transform:translateY(-2px); box-shadow:var(--sh-md); }
+
+  /* ── LEGEND ── */
+  .legend { display:flex; gap:20px; justify-content:center; margin-bottom:1.75rem; flex-wrap:wrap; }
+  .legend-item { display:flex; align-items:center; gap:7px; font-size:12px; font-weight:600; color:var(--ink-muted); }
+  .legend-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+
+  /* ── BUILDING GROUP ── */
+  .building-group { margin-bottom:2rem; }
+  .building-header {
+    font-size:14px; font-weight:700; color:var(--ink);
+    background:var(--white);
+    padding:14px 20px;
+    border-radius:var(--r-md);
+    box-shadow:var(--sh-sm);
+    cursor:pointer; list-style:none;
+    display:flex; align-items:center; gap:12px;
+    border:1px solid var(--line);
+    transition:all 0.25s;
+    text-transform:uppercase; letter-spacing:0.06em;
+  }
+  .building-header:hover { background:var(--ink); color:var(--white); }
+  .building-header:hover .bh-count { background:rgba(255,255,255,0.15); color:var(--white); }
+  .building-header::-webkit-details-marker { display:none; }
+  .building-header::after { content:'▼'; font-size:10px; transition:transform 0.3s; margin-left:auto; }
+  details[open] .building-header::after { transform:rotate(180deg); }
+  details[open] .building-header {
+    border-bottom-left-radius:0; border-bottom-right-radius:0;
+    border-bottom:2px solid var(--ink);
+    background:var(--ink); color:var(--white);
+  }
+  details[open] .building-header .bh-count { background:rgba(255,255,255,0.15); color:rgba(255,255,255,0.8); }
+  .bh-count { font-size:11px; font-weight:600; color:var(--ink-muted); background:var(--paper-2); padding:3px 10px; border-radius:100px; }
+
+  /* Building image banner inside accordion */
+  .building-banner {
+    width:100%; height:180px; overflow:hidden;
+    border-radius:0;
+    position:relative;
+  }
+  .building-banner img {
+    width:100%; height:100%; object-fit:cover;
+    filter:grayscale(100%) contrast(1.05);
+    transition:transform 0.6s ease;
+  }
+  .building-banner:hover img { transform:scale(1.04); }
+  .building-banner-overlay {
+    position:absolute; inset:0;
+    background:linear-gradient(to right, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.1) 60%, transparent 100%);
+    display:flex; align-items:center; padding:0 2rem;
+  }
+  .building-banner-text {
+    color:var(--white);
+  }
+  .building-banner-text h2 {
+    font-family:'Cormorant Garamond',serif;
+    font-size:30px; font-weight:600; line-height:1.1; margin-bottom:4px;
+  }
+  .building-banner-text p { font-size:12px; color:rgba(255,255,255,0.6); letter-spacing:0.06em; }
+
+  .building-body {
+    padding:1.5rem 0;
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(320px,1fr));
+    gap:1.25rem;
+    animation:fadeIn 0.35s ease;
+  }
+
+  /* ── ROOM CARD ── */
+  @keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+
+  .room-card {
+    background:var(--white);
+    border-radius:var(--r-lg);
+    overflow:hidden;
+    box-shadow:var(--sh-sm);
+    border:1px solid var(--line);
+    transition:all 0.3s cubic-bezier(0.4,0,0.2,1);
+    animation:fadeUp 0.45s ease backwards;
+  }
+  .room-card:hover {
+    box-shadow:var(--sh-lift);
+    transform:translateY(-7px) scale(1.012);
+    border-color:var(--ink-faint);
+  }
+
+  .room-header {
+    padding:1.25rem 1.5rem;
+    display:flex; justify-content:space-between; align-items:flex-start;
+    border-bottom:1px solid var(--line);
+    position:relative;
+  }
+  .room-icon {
+    width:46px; height:46px; border-radius:12px;
+    background:var(--paper-2);
+    display:flex; align-items:center; justify-content:center;
+    font-size:22px; flex-shrink:0;
+  }
+  .room-info { flex:1; padding-left:14px; }
+  .room-name { font-size:17px; font-weight:700; color:var(--ink); letter-spacing:-0.01em; }
+  .room-building { font-size:12px; color:var(--ink-muted); margin-top:3px; font-weight:500; }
+
+  .status-badge {
+    position:absolute; top:1.25rem; right:1.25rem;
+    padding:4px 12px; border-radius:100px; font-size:11px; font-weight:700;
+    display:flex; align-items:center; gap:5px;
+  }
+  .status-badge::before { content:''; display:block; width:5px; height:5px; border-radius:50%; }
+  .status-available { background:var(--success-soft); color:var(--success); }
+  .status-available::before { background:var(--success); }
+  .status-booked { background:var(--danger-soft); color:var(--danger); }
+  .status-booked::before { background:var(--danger); }
+  .status-soon { background:var(--warn-soft); color:var(--warn); }
+  .status-soon::before { background:var(--warn); }
+
+  .room-body { padding:1.25rem 1.5rem; }
+  .room-specs { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:1rem; }
+  .spec-item { display:flex; align-items:center; gap:8px; font-size:12px; font-weight:500; color:var(--ink-soft); }
+  .spec-icon {
+    width:26px; height:26px; border-radius:7px;
+    background:var(--paper-2);
+    display:flex; align-items:center; justify-content:center;
+    font-size:13px;
+  }
+
+  .room-features { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:1.25rem; }
+  .feature-tag {
+    padding:3px 10px;
+    background:var(--paper-2); color:var(--ink-soft);
+    border-radius:100px; font-size:10px; font-weight:700;
+    text-transform:uppercase; letter-spacing:0.04em;
+    border:1px solid var(--line);
+    transition:all 0.2s;
+  }
+  .feature-tag:hover { background:var(--ink); color:var(--white); border-color:var(--ink); }
+
+  .room-schedule {
+    background:var(--paper); border-radius:var(--r-sm);
+    padding:10px 14px; margin-bottom:1.25rem;
+    border:1px solid var(--line);
+  }
+  .schedule-title { font-size:10px; font-weight:700; color:var(--ink-faint); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:8px; }
+  .time-slots { display:flex; gap:3px; }
+  .time-slot {
+    height:8px; flex:1; border-radius:4px;
+    background:var(--paper-3); cursor:pointer; transition:all 0.2s;
+  }
+  .time-slot:hover { transform:scaleY(1.8); }
+  .time-slot.taken { background:var(--danger); opacity:0.75; }
+  .time-slot.my-booking { background:var(--ink); }
+  .time-slot.available { background:var(--success); opacity:0.5; }
+
+  .btn-book {
+    width:100%; padding:13px;
+    background:var(--ink); color:var(--white);
+    border:none; border-radius:var(--r-sm);
+    font-size:13px; font-weight:700; cursor:pointer;
+    font-family:inherit; transition:all 0.25s;
+    letter-spacing:0.04em; text-transform:uppercase;
+    box-shadow:0 4px 14px rgba(0,0,0,0.15);
+  }
+  .btn-book:hover { background:#333; transform:translateY(-2px); box-shadow:0 8px 20px rgba(0,0,0,0.2); }
+  .btn-book:disabled { background:var(--paper-3); color:var(--ink-faint); box-shadow:none; cursor:not-allowed; transform:none; }
+
+  /* ── AUTH OVERLAY ── */
+  .modal-backdrop, .auth-overlay, .admin-room-form {
+    position:fixed; inset:0;
+    background:rgba(0,0,0,0.55);
+    backdrop-filter:blur(6px);
+    z-index:200; display:none;
+    align-items:center; justify-content:center; padding:1rem;
+    animation:fadeIn 0.25s ease;
+  }
+  .modal-backdrop.open, .auth-overlay[style*="display: flex"] { display:flex !important; }
+  @keyframes modalScale { from { opacity:0; transform:scale(0.93) translateY(16px); } to { opacity:1; transform:scale(1) translateY(0); } }
+
+  .modal, .auth-card, .admin-room-card {
+    background:var(--white);
+    border-radius:var(--r-xl);
+    width:100%;
+    box-shadow:var(--sh-lg);
+    animation:modalScale 0.35s cubic-bezier(0.175,0.885,0.32,1.275);
+    border:1px solid var(--line);
+  }
+  .modal { max-width:520px; max-height:90vh; overflow-y:auto; }
+  .auth-card { max-width:400px; padding:2.5rem; }
+  .admin-room-card { max-width:580px; padding:2rem; max-height:90vh; overflow-y:auto; }
+
+  .auth-logo-row {
+    display:flex; align-items:center; gap:10px; margin-bottom:2rem;
+  }
+  .auth-logo-box {
+    width:42px; height:42px; background:var(--ink); border-radius:10px;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:700; color:var(--white);
+  }
+  .auth-title {
+    font-family:'Cormorant Garamond',serif;
+    font-size:26px; font-weight:600; color:var(--ink); letter-spacing:-0.02em;
+  }
+  .auth-sub { font-size:13px; color:var(--ink-muted); margin-bottom:2rem; margin-top:-16px; font-weight:400; }
+  .auth-form-group { margin-bottom:1.25rem; }
+  .auth-form-group label { display:block; margin-bottom:7px; font-size:11px; font-weight:700; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.07em; }
+  .auth-form-group input {
+    width:100%; padding:13px 15px; border:1px solid var(--line);
+    border-radius:var(--r-sm); background:var(--paper); outline:none;
+    font-family:inherit; font-size:14px; transition:all 0.2s; color:var(--ink);
+  }
+  .auth-form-group input:focus { background:var(--white); border-color:var(--ink); box-shadow:0 0 0 3px rgba(0,0,0,0.07); }
+  .auth-btn {
+    width:100%; border:none; background:var(--ink); color:var(--white);
+    padding:14px; border-radius:var(--r-sm); font-size:14px;
+    font-weight:700; cursor:pointer; transition:all 0.25s; font-family:inherit;
+    letter-spacing:0.05em; text-transform:uppercase;
+  }
+  .auth-btn:hover { background:#333; transform:translateY(-1px); box-shadow:var(--sh-md); }
+
+  /* ── MODAL FORM ── */
+  .modal-header {
+    padding:1.5rem 2rem; border-bottom:1px solid var(--line);
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .modal-header h2 { font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:600; color:var(--ink); }
+  .btn-close {
+    width:34px; height:34px; background:var(--paper-2); border:none; border-radius:50%;
+    cursor:pointer; font-size:14px; color:var(--ink-soft);
+    display:flex; align-items:center; justify-content:center; transition:all 0.2s;
+  }
+  .btn-close:hover { background:var(--ink); color:var(--white); transform:rotate(90deg); }
+  .modal-body { padding:1.75rem 2rem; }
+  .form-row { display:grid; grid-template-columns:1fr 1fr; gap:1.25rem; margin-bottom:1.25rem; }
+  .form-group { display:flex; flex-direction:column; gap:7px; margin-bottom:1.25rem; }
+  .form-group label, .admin-grid label {
+    font-size:11px; font-weight:700; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.07em;
+  }
+  .form-group input, .form-group select, .form-group textarea, .admin-grid input, .admin-grid select {
+    padding:11px 14px; border:1px solid var(--line); border-radius:var(--r-sm);
+    font-size:13px; font-family:inherit; color:var(--ink); background:var(--paper);
+    outline:none; transition:all 0.2s;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus, .admin-grid input:focus, .admin-grid select:focus {
+    background:var(--white); border-color:var(--ink); box-shadow:0 0 0 3px rgba(0,0,0,0.07);
+  }
+  .form-group textarea { resize:vertical; min-height:90px; }
+
+  .room-preview {
+    background:var(--paper); border:1px solid var(--line);
+    border-radius:var(--r-md); padding:1.25rem; margin-bottom:1.5rem;
+    display:flex; align-items:center; gap:14px;
+  }
+  .room-preview .room-icon { background:var(--ink); font-size:26px; width:56px; height:56px; border-radius:14px; }
+  .room-preview .room-icon span { filter:brightness(10); }
+  .preview-info .room-name { font-size:17px; font-weight:700; color:var(--ink); }
+  .preview-info .room-building { font-size:13px; font-weight:500; color:var(--ink-muted); margin-top:3px; }
+
+  .modal-footer {
+    padding:1.25rem 2rem; border-top:1px solid var(--line);
+    background:var(--paper); display:flex; gap:10px; justify-content:flex-end;
+    border-radius:0 0 var(--r-xl) var(--r-xl);
+  }
+  .btn-cancel {
+    padding:11px 22px; background:var(--white); border:1px solid var(--line);
+    border-radius:var(--r-sm); font-size:13px; font-weight:600; cursor:pointer;
+    font-family:inherit; color:var(--ink-soft); transition:all 0.2s;
+  }
+  .btn-cancel:hover { background:var(--paper-2); color:var(--ink); }
+  .btn-confirm {
+    padding:11px 26px; background:var(--ink); color:var(--white);
+    border:none; border-radius:var(--r-sm); font-size:13px; font-weight:700;
+    cursor:pointer; font-family:inherit; transition:all 0.25s;
+    letter-spacing:0.04em;
+  }
+  .btn-confirm:hover { background:#333; transform:translateY(-1px); box-shadow:var(--sh-md); }
+
+  /* ── TABLE ── */
+  .booking-table {
+    background:var(--white); border:1px solid var(--line);
+    border-radius:var(--r-xl); overflow:hidden; box-shadow:var(--sh-sm);
+  }
+  .table-header {
+    padding:1.5rem 1.75rem; border-bottom:1px solid var(--line);
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .table-header h3 { font-family:'Cormorant Garamond',serif; font-size:20px; font-weight:600; color:var(--ink); }
+  table { width:100%; border-collapse:collapse; }
+  th {
+    padding:13px 1.5rem; background:var(--paper);
+    font-size:10px; font-weight:700; color:var(--ink-muted);
+    text-align:left; text-transform:uppercase; letter-spacing:0.08em;
+    border-bottom:1px solid var(--line);
+  }
+  td {
+    padding:15px 1.5rem; font-size:13px; color:var(--ink-soft); font-weight:500;
+    border-bottom:1px solid var(--line); vertical-align:middle;
+  }
+  tr:last-child td { border-bottom:none; }
+  tr:hover td { background:var(--paper); }
+  .booking-actions { display:flex; gap:7px; flex-wrap:wrap; }
+  .btn-sm {
+    padding:7px 14px; border-radius:7px; font-size:11px; font-weight:700;
+    cursor:pointer; font-family:inherit; border:none; transition:all 0.2s;
+    letter-spacing:0.03em; text-transform:uppercase;
+  }
+  .btn-sm:hover { transform:translateY(-1px); }
+  .btn-danger { background:var(--danger-soft); color:var(--danger); }
+  .btn-danger:hover { background:var(--danger); color:var(--white); }
+  .btn-info { background:var(--success-soft); color:var(--success); }
+  .btn-info:hover { background:var(--success); color:var(--white); }
+
+  /* ── ADMIN PANEL ── */
+  .admin-panel {
+    background:var(--paper); border:1px solid var(--line); border-radius:var(--r-xl);
+    padding:1.5rem 1.75rem; margin-bottom:1.75rem;
+  }
+  .admin-panel h3 { font-size:14px; font-weight:700; color:var(--ink); margin-bottom:1rem; text-transform:uppercase; letter-spacing:0.06em; }
+  .admin-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:1.5rem; }
+
+  /* ── TOAST ── */
+  .toast {
+    position:fixed; bottom:28px; right:28px;
+    background:var(--ink); color:var(--white);
+    padding:14px 22px; border-radius:var(--r-md);
+    font-size:13px; font-weight:600;
+    box-shadow:0 12px 32px rgba(0,0,0,0.22);
+    transform:translateY(80px) scale(0.93);
+    opacity:0; transition:all 0.4s cubic-bezier(0.68,-0.55,0.265,1.55);
+    z-index:9999; display:flex; align-items:center; gap:10px;
+  }
+  .toast.show { transform:translateY(0) scale(1); opacity:1; }
+
+  .empty-state { text-align:center; padding:5rem 2rem; color:var(--ink-faint); }
+  .empty-state .empty-icon { font-size:56px; margin-bottom:1.25rem; opacity:0.4; }
+  .empty-state p { font-size:15px; font-weight:500; }
+
+  /* ── FOOTER ── */
+  .site-footer {
+    text-align:center; padding:24px; color:var(--ink-faint);
+    font-size:11px; margin-top:2rem;
+    border-top:1px solid var(--line); letter-spacing:0.04em;
+  }
+
+  @media (max-width:768px) {
+    .hero h1 { font-size:32px; }
+    .form-row, .admin-grid { grid-template-columns:1fr; }
+    .nav-title { font-size:16px; }
+    .building-body { grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- AUTH OVERLAY -->
+<div class="auth-overlay" id="authOverlay">
+  <div class="auth-card">
+    <div class="auth-logo-row">
+      <div class="auth-logo-box">ม</div>
+      <div>
+        <div class="auth-title">เข้าสู่ระบบ</div>
+      </div>
+    </div>
+    <p class="auth-sub">ระบบจองห้องเรียนมหาวิทยาลัย</p>
+    <div class="auth-form-group">
+      <label>Email / รหัสนักศึกษา</label>
+      <input type="text" id="loginEmail" placeholder="กรอก Email หรือ รหัสนักศึกษา">
+    </div>
+    <div class="auth-form-group">
+      <label>Password</label>
+      <input type="password" id="loginPassword" placeholder="กรอกรหัสผ่าน">
+    </div>
+    <button class="auth-btn" onclick="login()">เข้าสู่ระบบ</button>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">
+    <div class="nav-logo">ม</div>
+    <div>
+      <div class="nav-title">ระบบจองห้องเรียน</div>
+      <div class="nav-sub">มหาวิทยาลัย</div>
+    </div>
+  </div>
+  <div class="nav-user">
+    <div class="role-badge" id="roleBadge">นักศึกษา</div>
+    <span class="nav-name" id="navUsername">—</span>
+    <div class="avatar" id="navAvatar">—</div>
+    <button class="btn-logout" onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-grid-overlay"></div>
+  <div class="container hero-content">
+    <div class="hero-eyebrow">Classroom Booking System</div>
+    <h1>ค้นหาและจองห้องเรียน</h1>
+    <p>ระบบจัดการห้องเรียนที่ทันสมัย รวดเร็ว และใช้งานง่ายสำหรับทุกคน</p>
+  </div>
+</div>
+
+<!-- CLOCK -->
+<div class="stats-wrapper">
+  <div class="stats-bar">
+    <div id="realtimeClock" class="realtime-clock">00:00:00</div>
+    <div id="realtimeDate" class="realtime-date">กำลังโหลด...</div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs-wrapper">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('search',this)">🔍 ค้นหาห้อง</button>
+    <button class="tab-btn" id="tabBookingBtn" onclick="switchTab('my-bookings',this)">📋 การจองของฉัน</button>
+    <button class="tab-btn" onclick="switchTab('calendar',this)">📅 ตารางการใช้งาน</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main" style="padding-bottom:2rem;">
+  <div class="container">
+
+    <!-- TAB: SEARCH -->
+    <div id="tab-search">
+      <div class="filter-bar">
+        <div class="filter-group">
+          <label>📅 วันที่</label>
+          <input type="date" id="filterDate">
+        </div>
+        <div class="filter-group">
+          <label>⏰ เวลาเริ่ม</label>
+          <select id="filterStart">
+            <option value="">เลือกเวลา</option>
+            <option>08:00</option><option>09:00</option><option>10:00</option>
+            <option>11:00</option><option>12:00</option><option>13:00</option>
+            <option>14:00</option><option>15:00</option><option>16:00</option>
+            <option>17:00</option><option>18:00</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>⏰ เวลาสิ้นสุด</label>
+          <select id="filterEnd">
+            <option value="">เลือกเวลา</option>
+            <option>09:00</option><option>10:00</option><option>11:00</option>
+            <option>12:00</option><option>13:00</option><option>14:00</option>
+            <option>15:00</option><option>16:00</option><option>17:00</option>
+            <option>18:00</option><option>19:00</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>🏢 อาคาร</label>
+          <select id="filterBuilding">
+            <option value="">ทุกอาคาร</option>
+            <option>อาคาร A</option><option>อาคาร B</option>
+            <option>อาคาร C</option><option>อาคาร D</option><option>อาคาร E</option>
+          </select>
+        </div>
+        <div class="filter-group" style="flex:2;min-width:300px;">
+          <label>🛠️ อุปกรณ์ที่ต้องการ</label>
+          <div class="checkbox-row">
+            <label><input type="checkbox" id="filterWifi"> WiFi</label>
+            <label><input type="checkbox" id="filterAir"> แอร์</label>
+            <label><input type="checkbox" id="filterProjector"> โปรเจกเตอร์</label>
+            <label><input type="checkbox" id="filterComputer"> คอมพิวเตอร์</label>
+          </div>
+        </div>
+        <button class="btn-search" onclick="filterRooms()">🔍 ค้นหา</button>
+      </div>
+
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--success);opacity:0.5"></div>ว่าง</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--danger);opacity:0.75"></div>มีการจอง</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--ink)"></div>การจองของฉัน</div>
+      </div>
+
+      <div id="adminPanel" style="display:none">
+        <div class="admin-panel">
+          <h3>Admin Control Panel</h3>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn-confirm" onclick="adminAddRoom()">+ เพิ่มห้อง</button>
+            <button class="btn-cancel" onclick="adminClearBookings()">🗑️ ล้างการจองทั้งหมด</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="roomsGrid" style="display:block;"></div>
+    </div>
+
+    <!-- TAB: MY BOOKINGS -->
+    <div id="tab-my-bookings" style="display:none;">
+      <div class="booking-table">
+        <div class="table-header">
+          <h3>📋 รายการจองของฉัน</h3>
+          <span style="font-size:12px;font-weight:700;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.06em;" id="bookingCount"></span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>ห้องเรียน</th><th>วันที่</th><th>เวลา</th>
+                <th>วัตถุประสงค์</th><th>ผู้จอง</th><th>สถานะ</th><th>จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="bookingTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: CALENDAR -->
+    <div id="tab-calendar" style="display:none;">
+      <div class="booking-table">
+        <div class="table-header">
+          <h3>📅 ตารางการใช้งานห้องเรียน</h3>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <input type="date" id="calDate" onchange="renderCalendar()" style="padding:8px 14px;border:1px solid var(--line);border-radius:var(--r-sm);font-size:13px;font-family:inherit;outline:none;font-weight:600;background:var(--paper);cursor:pointer;color:var(--ink);">
+            <select id="calRoom" onchange="renderCalendar()" style="padding:8px 14px;border:1px solid var(--line);border-radius:var(--r-sm);font-size:13px;font-family:inherit;outline:none;font-weight:600;background:var(--paper);cursor:pointer;color:var(--ink);"></select>
+          </div>
+        </div>
+        <div style="padding:2rem;overflow-x:auto;">
+          <div id="calendarGrid"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="site-footer">
+  Classroom Booking System · Version 1.0 (Sprint 3) · REQ-ALL
+</div>
+
+<!-- BOOKING MODAL -->
+<div class="modal-backdrop" id="bookingModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>จองห้องเรียน</h2>
+      <button class="btn-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="room-preview" id="modalRoomPreview">
+        <div class="room-icon"><span id="modalRoomIcon">🏫</span></div>
+        <div class="preview-info">
+          <div class="room-name" id="modalRoomName">—</div>
+          <div class="room-building" id="modalRoomBuilding">—</div>
+        </div>
+      </div>
+      <div id="roomAvailInfo" style="display:none;margin-bottom:12px;padding:10px 14px;background:var(--paper);border-radius:var(--r-sm);font-size:12px;color:var(--ink-soft);border:1px solid var(--line);"></div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>📅 วันที่จอง <span style="color:var(--danger)">*</span></label>
+          <input type="date" id="bookDate">
+        </div>
+        <div class="form-group">
+          <label>👥 จำนวนผู้เข้าใช้</label>
+          <input type="number" id="bookAttendees" placeholder="จำนวนคน" min="1">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>⏰ เวลาเริ่ม <span style="color:var(--danger)">*</span></label>
+          <select id="bookStart">
+            <option value="">เลือกเวลาเริ่ม</option>
+            <option>08:00</option><option>09:00</option><option>10:00</option>
+            <option>11:00</option><option>12:00</option><option>13:00</option>
+            <option>14:00</option><option>15:00</option><option>16:00</option>
+            <option>17:00</option><option>18:00</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>⏰ เวลาสิ้นสุด <span style="color:var(--danger)">*</span></label>
+          <select id="bookEnd">
+            <option value="">เลือกเวลาสิ้นสุด</option>
+            <option>09:00</option><option>10:00</option><option>11:00</option>
+            <option>12:00</option><option>13:00</option><option>14:00</option>
+            <option>15:00</option><option>16:00</option><option>17:00</option>
+            <option>18:00</option><option>19:00</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>📚 วิชา / วัตถุประสงค์ <span style="color:var(--danger)">*</span></label>
+        <input type="text" id="bookPurpose" placeholder="เช่น เรียนคณิตศาสตร์, ประชุมกลุ่ม">
+      </div>
+      <div class="form-group">
+        <label>📝 หมายเหตุ</label>
+        <textarea id="bookNote" placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">ยกเลิก</button>
+      <button class="btn-confirm" onclick="confirmBooking()">ยืนยันการจอง</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN ADD ROOM FORM -->
+<div class="admin-room-form" id="adminRoomForm">
+  <div class="admin-room-card">
+    <h2 style="margin-bottom:1.5rem;font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;color:var(--ink);">เพิ่มห้องเรียนใหม่</h2>
+    <div class="admin-grid">
+      <div><label>ชื่อห้อง</label><input type="text" id="roomNameInput" placeholder="เช่น ห้อง A101"></div>
+      <div>
+        <label>อาคาร</label>
+        <select id="buildingInput">
+          <option>อาคาร A</option><option>อาคาร B</option><option>อาคาร C</option><option>อาคาร D</option>
+        </select>
+      </div>
+      <div><label>ชั้น</label><select id="floorInput"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+      <div><label>ความจุคน</label><select id="capacityInput"><option>20</option><option>30</option><option>40</option><option>50</option><option>100</option></select></div>
+      <div><label>WiFi</label><select id="wifiInput"><option value="yes">มี</option><option value="no">ไม่มี</option></select></div>
+      <div><label>แอร์</label><select id="airInput"><option value="yes">มี</option><option value="no">ไม่มี</option></select></div>
+      <div><label>Projector</label><select id="projectorInput"><option value="yes">มี</option><option value="no">ไม่มี</option></select></div>
+      <div><label>คอมพิวเตอร์</label><select id="computerInput"><option value="yes">มี</option><option value="no">ไม่มี</option></select></div>
+    </div>
+
+    <div style="margin-top:18px;padding:16px;background:var(--paper);border-radius:var(--r-md);border:1px solid var(--line);">
+      <div style="font-weight:700;color:var(--ink);margin-bottom:12px;font-size:12px;text-transform:uppercase;letter-spacing:0.07em;">📅 กำหนดวันและขอบเขตเวลา</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+        <div>
+          <label style="font-size:11px;color:var(--ink-muted);margin-bottom:5px;display:block;text-transform:uppercase;letter-spacing:0.07em;font-weight:700;">วันที่เริ่มเปิดให้จอง *</label>
+          <input type="date" id="roomAvailFrom" style="width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:var(--r-sm);font-size:13px;font-family:inherit;box-sizing:border-box;background:var(--white);color:var(--ink);outline:none;">
+        </div>
+        <div>
+          <label style="font-size:11px;color:var(--ink-muted);margin-bottom:5px;display:block;text-transform:uppercase;letter-spacing:0.07em;font-weight:700;">วันที่สิ้นสุด (ถ้ามี)</label>
+          <input type="date" id="roomAvailTo" style="width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:var(--r-sm);font-size:13px;font-family:inherit;box-sizing:border-box;background:var(--white);color:var(--ink);outline:none;">
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+        <div>
+          <label style="font-size:11px;color:var(--ink-muted);margin-bottom:5px;display:block;text-transform:uppercase;letter-spacing:0.07em;font-weight:700;">เวลาเปิด *</label>
+          <select id="roomOpenTime" style="width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:var(--r-sm);font-size:13px;font-family:inherit;background:var(--white);color:var(--ink);outline:none;">
+            <option value="06:00">06:00</option><option value="07:00">07:00</option>
+            <option value="08:00" selected>08:00</option><option value="09:00">09:00</option><option value="10:00">10:00</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:11px;color:var(--ink-muted);margin-bottom:5px;display:block;text-transform:uppercase;letter-spacing:0.07em;font-weight:700;">เวลาปิด *</label>
+          <select id="roomCloseTime" style="width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:var(--r-sm);font-size:13px;font-family:inherit;background:var(--white);color:var(--ink);outline:none;">
+            <option value="16:00">16:00</option><option value="17:00">17:00</option>
+            <option value="18:00" selected>18:00</option><option value="19:00">19:00</option>
+            <option value="20:00">20:00</option><option value="21:00">21:00</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label style="font-size:11px;color:var(--ink-muted);margin-bottom:8px;display:block;text-transform:uppercase;letter-spacing:0.07em;font-weight:700;">วันที่เปิดให้ใช้งาน</label>
+        <div style="display:flex;flex-wrap:wrap;gap:7px;">
+          <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer;background:var(--white);padding:5px 12px;border-radius:20px;border:1px solid var(--line);font-weight:600;transition:all 0.2s;" onmouseover="this.style.borderColor='var(--ink)'" onmouseout="this.style.borderColor='var(--line)'"><input type="checkbox" id="dayMon" value="1" checked style="accent-color:var(--ink)"> จันทร์</label>
+          <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer;background:var(--white);padding:5px 12px;border-radius:20px;border:1px solid var(--line);font-weight:600;transition:all 0.2s;" onmouseover="this.style.borderColor='var(--ink)'" onmouseout="this.style.borderColor='var(--line)'"><input type="checkbox" id="dayTue" value="2" checked style="accent-color:var(--ink)"> อังคาร</label>
+          <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer;background:var(--white);padding:5px 12px;border-radius:20px;border:1px solid var(--line);font-weight:600;transition:all 0.2s;" onmouseover="this.style.borderColor='var(--ink)'" onmouseout="this.style.borderColor='var(--line)'"><input type="checkbox" id="dayWed" value="3" checked style="accent-color:var(--ink)"> พุธ</label>
+          <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer;background:var(--white);padding:5px 12px;border-radius:20px;border:1px solid var(--line);font-weight:600;transition:all 0.2s;" onmouseover="this.style.borderColor='var(--ink)'" onmouseout="this.style.borderColor='var(--line)'"><input type="checkbox" id="dayThu" value="4" checked style="accent-color:var(--ink)"> พฤหัส</label>
+          <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer;background:var(--white);padding:5px 12px;border-radius:20px;border:1px solid var(--line);font-weight:600;transition:all 0.2s;" onmouseover="this.style.borderColor='var(--ink)'" onmouseout="this.style.borderColor='var(--line)'"><input type="checkbox" id="dayFri" value="5" checked style="accent-color:var(--ink)"> ศุกร์</label>
+          <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer;background:var(--white);padding:5px 12px;border-radius:20px;border:1px solid var(--line);font-weight:600;transition:all 0.2s;" onmouseover="this.style.borderColor='var(--ink)'" onmouseout="this.style.borderColor='var(--line)'"><input type="checkbox" id="daySat" value="6" style="accent-color:var(--ink)"> เสาร์</label>
+          <label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer;background:var(--white);padding:5px 12px;border-radius:20px;border:1px solid var(--line);font-weight:600;transition:all 0.2s;" onmouseover="this.style.borderColor='var(--ink)'" onmouseout="this.style.borderColor='var(--line)'"><input type="checkbox" id="daySun" value="0" style="accent-color:var(--ink)"> อาทิตย์</label>
+        </div>
+      </div>
+      <div id="availPreview" style="margin-top:12px;padding:10px 14px;background:var(--white);border-radius:var(--r-sm);font-size:12px;color:var(--ink-soft);border:1px dashed var(--line);">
+        📌 ห้องจะเปิดให้จอง: <span id="previewText" style="color:var(--ink);font-weight:700;">จันทร์–ศุกร์ เวลา 08:00–18:00</span>
+      </div>
+    </div>
+
+    <div class="modal-footer" style="padding:0;background:transparent;border:none;margin-top:20px;">
+      <button class="btn-cancel" onclick="closeAdminForm()">ยกเลิก</button>
+      <button class="btn-confirm" onclick="saveRoom()">บันทึกข้อมูล</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toastIcon">✅</span>
+  <span id="toastMsg"></span>
+</div>
+
+<script>
+// ── Building images (Unsplash grayscale university photos) ──
+const buildingImages = {
+  'อาคาร A': 'https://images.unsplash.com/photo-1562774053-701939374585?w=900&q=80&auto=format',
+  'อาคาร B': 'https://images.unsplash.com/photo-1583373834259-46cc92173cb7?w=900&q=80&auto=format',
+  'อาคาร C': 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=900&q=80&auto=format',
+  'อาคาร D': 'https://www.flbog.edu/wp-content/uploads/2019/05/UF-MH.png',
+  'อาคาร E': 'https://images.unsplash.com/photo-1498243691581-b145c3f54a5a?w=900&q=80&auto=format',
+};
+const buildingDescs = {
+  'อาคาร A': 'ศูนย์เรียนรู้หลัก · 3 ชั้น · 8 ห้อง',
+  'อาคาร B': 'ห้องปฏิบัติการและคอมพิวเตอร์ · 2 ชั้น',
+  'อาคาร C': 'หอประชุมและห้องเรียนขนาดใหญ่ · 3 ชั้น',
+  'อาคาร D': 'ห้องสัมมนาและกิจกรรม · 2 ชั้น',
+  'อาคาร E': 'สตูดิโอและห้องสร้างสรรค์ · 2 ชั้น',
+};
+
+// ── CLOCK ──
+function updateClock() {
+  const now = new Date();
+  document.getElementById('realtimeClock').textContent = now.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+  const days=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+  const months=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+  document.getElementById('realtimeDate').textContent=`วัน${days[now.getDay()]}ที่ ${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()+543}`;
+}
+setInterval(updateClock,1000); updateClock();
+
+const today = new Date().toISOString().split('T')[0];
+document.getElementById('filterDate').value = today;
+document.getElementById('bookDate').value = today;
+document.getElementById('calDate').value = today;
+
+// ── DATA ──
+const defaultRooms = [
+  { id:1, name:'ห้อง A101', building:'อาคาร A', floor:1, capacity:40, icon:'🏫', features:['โปรเจกเตอร์','แอร์','WiFi'] },
+  { id:2, name:'ห้อง A203', building:'อาคาร A', floor:2, capacity:80, icon:'🎓', features:['โปรเจกเตอร์','แอร์','WiFi','ไมโครโฟน'] },
+  { id:3, name:'ห้อง B101', building:'อาคาร B', floor:1, capacity:35, icon:'💻', features:['คอมพิวเตอร์','WiFi','แอร์'] },
+  { id:4, name:'ห้อง B205', building:'อาคาร B', floor:2, capacity:60, icon:'🔬', features:['อุปกรณ์แล็บ','แอร์','WiFi'] },
+  { id:5, name:'ห้อง C301', building:'อาคาร C', floor:3, capacity:120, icon:'🎭', features:['โปรเจกเตอร์','ไมค์','แอร์','WiFi','Stage'] },
+  { id:6, name:'ห้อง D102', building:'อาคาร D', floor:1, capacity:50, icon:'📐', features:['Whiteboard','แอร์','WiFi'] },
+  { id:7, name:'ห้อง E201', building:'อาคาร E', floor:2, capacity:45, icon:'🎨', features:['แสงสว่างพิเศษ','แอร์','WiFi'] },
+  { id:8, name:'ห้อง A305', building:'อาคาร A', floor:3, capacity:30, icon:'📚', features:['แอร์','WiFi'] }
+];
+let rooms = JSON.parse(localStorage.getItem('savedRooms')) || defaultRooms;
+
+const defaultBookings = [
+  { id:101, roomId:2, room:'ห้อง A203', building:'อาคาร A', date:'2025-01-16', start:'08:00', end:'10:00', purpose:'เรียนคณิตศาสตร์ขั้นสูง', status:'confirmed', bookerName:'ชัชชาติ', bookerRole:'student' },
+  { id:102, roomId:6, room:'ห้อง D102', building:'อาคาร D', date:'2025-01-16', start:'10:00', end:'12:00', purpose:'ประชุมกลุ่มโปรเจกต์', status:'confirmed', bookerName:'ชัชชาติ', bookerRole:'student' },
+  { id:103, roomId:6, room:'ห้อง D102', building:'อาคาร D', date:'2025-01-17', start:'13:00', end:'15:00', purpose:'เตรียมการนำเสนองาน', status:'pending', bookerName:'อาจารย์', bookerRole:'teacher' },
+];
+let myBookings = JSON.parse(localStorage.getItem('savedBookings')) || defaultBookings;
+let selectedRoom = null;
+
+function updateRoomsStorage() { localStorage.setItem('savedRooms', JSON.stringify(rooms)); }
+function updateBookingsStorage() { localStorage.setItem('savedBookings', JSON.stringify(myBookings)); }
+
+// ── RENDER ROOMS ──
+function renderRooms(data) {
+  const grid = document.getElementById('roomsGrid');
+  grid.style.display = 'block';
+  if (!data.length) {
+    grid.innerHTML = `<div class="empty-state"><div class="empty-icon">🔍</div><p>ไม่พบห้องที่ตรงกับเงื่อนไข</p></div>`;
+    return;
+  }
+  const currentDate = document.getElementById('filterDate').value || today;
+  const dateObj = new Date(currentDate);
+  const displayDate = dateObj.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'});
+  const buildings = {};
+  data.forEach(r => { if(!buildings[r.building]) buildings[r.building]=[]; buildings[r.building].push(r); });
+  const sorted = Object.keys(buildings).sort();
+  let finalHtml = '';
+
+  sorted.forEach((bName,bi) => {
+    let roomsHtml = buildings[bName].map((r,ri) => {
+      let dailySlots=[0,0,0,0,0,0,0,0,0,0];
+      const hours=['08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00'];
+      myBookings.forEach(b => {
+        if(b.roomId===r.id && b.date===currentDate && b.status!=='rejected'){
+          const sIdx=hours.indexOf(b.start), eIdx=hours.indexOf(b.end);
+          if(sIdx!==-1&&eIdx!==-1) for(let i=sIdx;i<eIdx;i++) dailySlots[i]=1;
+        }
+      });
+      const bookedCount = dailySlots.filter(s=>s===1).length;
+      let dynamicStatus = bookedCount>=10 ? 'booked' : bookedCount>0 ? 'soon' : 'available';
+      const statusLabel = dynamicStatus==='available'?'ว่าง':dynamicStatus==='booked'?'ไม่ว่าง':'ว่างบางเวลา';
+      const statusClass = dynamicStatus==='available'?'status-available':dynamicStatus==='booked'?'status-booked':'status-soon';
+      const slotHtml = dailySlots.map((s,i)=>`<div class="time-slot ${s===1?'taken':'available'}" title="${parseInt(hours[i])}:00 – ${parseInt(hours[i])+1}:00"></div>`).join('');
+      const featureTags = r.features.map(f=>`<span class="feature-tag">${f}</span>`).join('');
+      const canBook = dynamicStatus!=='booked';
+      const hasWifi = r.features.includes('WiFi');
+      const hasAir = r.features.includes('แอร์');
+      let adminAction = '';
+      if(currentUser && currentUser.role==='admin'){
+        adminAction=`<button onclick="deleteRoom(${r.id})" style="background:var(--danger-soft);color:var(--danger);border:none;border-radius:var(--r-sm);padding:0 14px;cursor:pointer;font-size:16px;transition:all 0.25s;height:46px;" onmouseover="this.style.background='var(--danger)';this.style.color='white';" onmouseout="this.style.background='var(--danger-soft)';this.style.color='var(--danger)';" title="ลบห้องนี้">🗑️</button>`;
+      }
+      return `<div class="room-card" style="animation-delay:${(ri*0.07)}s">
+        <div class="room-header">
+          <div class="room-icon">${r.icon}</div>
+          <div class="room-info">
+            <div class="room-name">${r.name}</div>
+            <div class="room-building">${r.building} · ชั้น ${r.floor}</div>
+          </div>
+          <span class="status-badge ${statusClass}">${statusLabel}</span>
+        </div>
+        <div class="room-body">
+          <div class="room-specs">
+            <div class="spec-item"><span class="spec-icon">👥</span>ความจุ ${r.capacity} คน</div>
+            <div class="spec-item"><span class="spec-icon">🏢</span>${r.building}</div>
+            ${hasWifi?`<div class="spec-item"><span class="spec-icon">📶</span>WiFi พร้อม</div>`:''}
+            ${hasAir?`<div class="spec-item"><span class="spec-icon">❄️</span>มีแอร์</div>`:''}
+          </div>
+          <div class="room-features">${featureTags}</div>
+          <div class="room-schedule">
+            <div class="schedule-title">ตารางวันที่ ${displayDate} (08:00 – 18:00)</div>
+            <div class="time-slots">${slotHtml}</div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn-book" ${canBook?'':'disabled'} onclick="openModal(${r.id})" style="flex:1;">
+              ${canBook?'📝 จองห้องนี้':'🚫 คิวเต็มวันนี้'}
+            </button>
+            ${adminAction}
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+
+    const imgUrl = buildingImages[bName] || '';
+    const desc = buildingDescs[bName] || '';
+    finalHtml += `
+      <details class="building-group" open>
+        <summary class="building-header">
+          <span>🏢</span>
+          <span>${bName}</span>
+          <span class="bh-count">${buildings[bName].length} ห้อง</span>
+        </summary>
+        ${imgUrl ? `
+        <div class="building-banner">
+          <img src="${imgUrl}" alt="${bName}" loading="lazy" onerror="this.parentElement.style.display='none'">
+          <div class="building-banner-overlay">
+            <div class="building-banner-text">
+              <h2>${bName}</h2>
+              <p>${desc}</p>
+            </div>
+          </div>
+        </div>` : ''}
+        <div class="building-body">${roomsHtml}</div>
+      </details>`;
+  });
+  grid.innerHTML = finalHtml;
+}
+
+// ── FILTER ──
+function filterRooms() {
+  const building = document.getElementById('filterBuilding').value;
+  const needWifi = document.getElementById('filterWifi').checked;
+  const needAir = document.getElementById('filterAir').checked;
+  const needProjector = document.getElementById('filterProjector').checked;
+  const needComputer = document.getElementById('filterComputer').checked;
+  let filtered = rooms.filter(r => {
+    if(building && r.building!==building) return false;
+    if(needWifi && !r.features.includes('WiFi')) return false;
+    if(needAir && !r.features.includes('แอร์')) return false;
+    if(needProjector && !r.features.includes('โปรเจกเตอร์')) return false;
+    if(needComputer && !r.features.includes('คอมพิวเตอร์')) return false;
+    return true;
+  });
+  renderRooms(filtered);
+}
+
+// ── MODAL ──
+function openModal(roomId) {
+  selectedRoom = rooms.find(r=>r.id===roomId);
+  document.getElementById('modalRoomName').textContent = selectedRoom.name;
+  document.getElementById('modalRoomBuilding').textContent = `${selectedRoom.building} · ชั้น ${selectedRoom.floor} · ความจุ ${selectedRoom.capacity} คน`;
+  document.getElementById('modalRoomIcon').textContent = selectedRoom.icon;
+  document.getElementById('bookDate').value = document.getElementById('filterDate').value || today;
+  document.getElementById('bookStart').value = document.getElementById('filterStart').value || '';
+  document.getElementById('bookEnd').value = document.getElementById('filterEnd').value || '';
+  document.getElementById('bookPurpose').value = '';
+  document.getElementById('bookNote').value = '';
+  const infoEl = document.getElementById('roomAvailInfo');
+  if(infoEl){
+    if(selectedRoom.availFrom){
+      const dayTH=['อา','จ','อ','พ','พฤ','ศ','ส'];
+      const days = selectedRoom.openDays ? selectedRoom.openDays.map(d=>dayTH[d]).join(', '):'ทุกวัน';
+      const toText = selectedRoom.availTo ? ` – ${selectedRoom.availTo}`:' (ไม่มีวันหมดอายุ)';
+      infoEl.innerHTML=`📋 เปิดให้จอง: <b>${days}</b> | <b>${selectedRoom.openTime}–${selectedRoom.closeTime} น.</b> | ${selectedRoom.availFrom}${toText}`;
+      infoEl.style.display='block';
+    } else { infoEl.style.display='none'; }
+  }
+  document.getElementById('bookingModal').classList.add('open');
+}
+function closeModal() { document.getElementById('bookingModal').classList.remove('open'); }
+
+// ── CONFIRM BOOKING ──
+function confirmBooking() {
+  const date=document.getElementById('bookDate').value;
+  const start=document.getElementById('bookStart').value;
+  const end=document.getElementById('bookEnd').value;
+  const purpose=document.getElementById('bookPurpose').value.trim();
+  if(!date||!start||!end||!purpose){ showToast('❌','กรุณากรอกข้อมูลให้ครบถ้วน'); return; }
+  if(start>=end){ showToast('⚠️','กรุณาเลือกเวลาให้ถูกต้อง'); return; }
+  const isOverlapping = myBookings.some(b=>{
+    if(b.status!=='rejected'&&b.roomId===selectedRoom.id&&b.date===date) return start<b.end&&end>b.start;
+    return false;
+  });
+  if(isOverlapping){ showToast('❌','เวลาที่เลือกมีการจองแล้ว กรุณาเลือกเวลาอื่น'); return; }
+  if(!isRoomAvailableOnDate(selectedRoom,date,start,end)){
+    const openT=selectedRoom.openTime||'08:00', closeT=selectedRoom.closeTime||'18:00';
+    const fromD=selectedRoom.availFrom||'-', toD=selectedRoom.availTo?` ถึง ${selectedRoom.availTo}`:'';
+    const dayTH=['อา','จ','อ','พ','พฤ','ศ','ส'];
+    const days=selectedRoom.openDays?selectedRoom.openDays.map(d=>dayTH[d]).join(', '):'ทุกวัน';
+    showToast('⛔',`ห้องเปิดเฉพาะ: ${days} | ${openT}–${closeT} | ${fromD}${toD}`); return;
+  }
+  const newBookingStatus = (currentUser&&currentUser.role==='admin')?'confirmed':'pending';
+  const newBooking = { id:Date.now(), roomId:selectedRoom.id, room:selectedRoom.name, building:selectedRoom.building, date, start, end, purpose, status:newBookingStatus, bookerName:currentUser?currentUser.name:'ไม่ระบุ', bookerRole:currentUser?currentUser.role:'student' };
+  myBookings.unshift(newBooking);
+  updateBookingsStorage();
+  closeModal(); renderMyBookings(); renderRooms(rooms);
+  showToast('✅', newBookingStatus==='pending'?`จองสำเร็จ! รอ Admin อนุมัติ`:`จอง ${selectedRoom.name} สำเร็จ!`);
+}
+
+// ── MY BOOKINGS ──
+function renderMyBookings() {
+  const tbody=document.getElementById('bookingTableBody');
+  let displayedBookings=myBookings;
+  const heading=document.querySelector('#tab-my-bookings h3');
+  if(currentUser&&currentUser.role==='admin'){
+    if(heading) heading.textContent='📋 รายการจองทั้งหมด (สำหรับอนุมัติ)';
+  } else if(currentUser){
+    if(heading) heading.textContent='📋 รายการจองของฉัน';
+    displayedBookings=myBookings.filter(b=>b.bookerRole===currentUser.role);
+  }
+  document.getElementById('bookingCount').textContent=`${displayedBookings.length} รายการ`;
+  if(!displayedBookings.length){ tbody.innerHTML=`<tr><td colspan="7" style="text-align:center;padding:4rem;color:var(--ink-muted);font-size:14px;">ยังไม่มีการจอง</td></tr>`; return; }
+  tbody.innerHTML=displayedBookings.map(b=>{
+    const statusBadge=b.status==='confirmed'
+      ?`<span class="status-badge status-available" style="position:relative;top:0;right:0;display:inline-flex;">ยืนยันแล้ว</span>`
+      :b.status==='rejected'
+      ?`<span class="status-badge status-booked" style="position:relative;top:0;right:0;display:inline-flex;">ไม่อนุมัติ</span>`
+      :`<span class="status-badge status-soon" style="position:relative;top:0;right:0;display:inline-flex;">รออนุมัติ</span>`;
+    let actionButtons='';
+    if(currentUser&&currentUser.role==='admin'){
+      if(b.status==='pending') actionButtons=`<button class="btn-sm btn-info" onclick="approveBooking(${b.id})">อนุมัติ</button><button class="btn-sm btn-danger" onclick="rejectBooking(${b.id})">ไม่อนุมัติ</button>`;
+      else if(b.status==='confirmed') actionButtons=`<button class="btn-sm btn-danger" onclick="cancelBooking(${b.id})">ยกเลิก</button>`;
+      else actionButtons=`<button class="btn-sm btn-danger" onclick="cancelBooking(${b.id})">ลบประวัติ</button>`;
+    } else {
+      actionButtons=b.status!=='rejected'
+        ?`<button class="btn-sm btn-danger" onclick="cancelBooking(${b.id})">ยกเลิก</button>`
+        :`<button class="btn-sm btn-danger" onclick="cancelBooking(${b.id})">ลบออกจากประวัติ</button>`;
+    }
+    const roleColors={student:{bg:'#e8f4fd',text:'#0369a1',label:'Student'},teacher:{bg:'#fefce8',text:'#854d0e',label:'Teacher'},admin:{bg:'#fce7f3',text:'#9d174d',label:'Admin'}};
+    const rStyle=roleColors[b.bookerRole||'student']||roleColors['student'];
+    const bookerInfo=`<div style="font-weight:600;font-size:12px;color:var(--ink)">${b.bookerName||'ไม่ระบุ'}</div><span style="display:inline-block;padding:2px 8px;border-radius:100px;font-size:10px;font-weight:700;background:${rStyle.bg};color:${rStyle.text};margin-top:3px;letter-spacing:0.04em;">${rStyle.label}</span>`;
+    let reasonHtml='';
+    if(b.status==='rejected') reasonHtml=`<div style="margin-top:5px;font-size:11px;color:var(--danger);background:var(--danger-soft);padding:3px 8px;border-radius:4px;"><b>เหตุผล:</b> ${b.rejectReason}</div>`;
+    return `<tr><td><strong>${b.room}</strong><br><span style="font-size:11px;color:var(--ink-muted)">${b.building}</span></td><td>${formatDate(b.date)}</td><td style="font-family:'DM Mono',monospace;font-size:12px;">${b.start} – ${b.end}</td><td>${b.purpose}${reasonHtml}</td><td>${bookerInfo}</td><td>${statusBadge}</td><td><div class="booking-actions">${actionButtons}</div></td></tr>`;
+  }).join('');
+}
+
+function approveBooking(id){ if(!currentUser||currentUser.role!=='admin') return; const b=myBookings.find(x=>x.id===id); if(b){b.status='confirmed';updateBookingsStorage();renderMyBookings();showToast('✅','อนุมัติการจองสำเร็จ');} }
+function rejectBooking(id){ if(!currentUser||currentUser.role!=='admin') return; const reason=prompt('ระบุเหตุผลการไม่อนุมัติ:'); if(reason===null) return; const b=myBookings.find(x=>x.id===id); if(b){b.status='rejected';b.rejectReason=reason||'ไม่มีการระบุเหตุผล';updateBookingsStorage();} renderMyBookings();renderRooms(rooms); if(document.getElementById('tab-calendar').style.display!=='none') renderCalendar(); showToast('🗑️','ไม่อนุมัติเรียบร้อย'); }
+function cancelBooking(id){ const b=myBookings.find(x=>x.id===id); if(!b) return; if(!confirm(b.status==='rejected'?'ยืนยันการลบประวัตินี้?':'ยืนยันการยกเลิกการจอง?')) return; myBookings=myBookings.filter(x=>x.id!==id); updateBookingsStorage(); renderMyBookings(); renderRooms(rooms); if(document.getElementById('tab-calendar').style.display!=='none') renderCalendar(); showToast('🗑️',b.status==='rejected'?'ลบประวัติเรียบร้อย':'ยกเลิกการจองเรียบร้อย'); }
+function deleteRoom(id){ if(!currentUser||currentUser.role!=='admin') return; if(!confirm('ยืนยันการลบห้องเรียนนี้?')) return; rooms=rooms.filter(r=>r.id!==id); updateRoomsStorage(); myBookings=myBookings.filter(b=>b.roomId!==id); updateBookingsStorage(); renderRooms(rooms); renderMyBookings(); if(document.getElementById('tab-calendar').style.display!=='none'){updateCalRoomSelect();renderCalendar();} showToast('🗑️','ลบห้องเรียนเรียบร้อย'); }
+function formatDate(dateStr){ if(!dateStr) return '-'; return new Date(dateStr).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'}); }
+
+// ── CALENDAR ──
+function updateCalRoomSelect(){ const sel=document.getElementById('calRoom'); const cur=sel.value; sel.innerHTML=''; rooms.forEach(r=>{const o=document.createElement('option');o.value=r.id;o.textContent=r.name;sel.appendChild(o);}); if(cur&&rooms.find(r=>r.id==cur)) sel.value=cur; else if(rooms.length>0) sel.value=rooms[0].id; }
+function renderCalendar(){
+  const roomId=parseInt(document.getElementById('calRoom').value);
+  const room=rooms.find(r=>r.id===roomId); if(!room) return;
+  const hours=['08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00'];
+  const selDate=document.getElementById('calDate').value||today;
+  const curr=new Date(selDate);
+  const dow=curr.getDay();
+  const first=curr.getDate()-dow+(dow===0?-6:1);
+  const startDate=new Date(curr.setDate(first));
+  const thD=['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
+  const thM=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  const daysHdr=[],dateStrings=[];
+  for(let i=0;i<7;i++){let d=new Date(startDate);d.setDate(d.getDate()+i);daysHdr.push(`${thD[d.getDay()]}<br><span style="font-size:10px;font-weight:500;color:var(--ink-muted)">${d.getDate()} ${thM[d.getMonth()]}</span>`);dateStrings.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`);}
+  let html=`<div style="display:grid;grid-template-columns:72px repeat(7,1fr);gap:5px;min-width:600px;">`;
+  html+=`<div></div>`+daysHdr.map(d=>`<div style="text-align:center;font-size:12px;font-weight:700;color:var(--ink);padding:6px 2px;line-height:1.4;border-bottom:2px solid var(--ink);">${d}</div>`).join('');
+  hours.forEach(h=>{
+    html+=`<div style="font-size:11px;font-weight:600;color:var(--ink-muted);padding:8px 0;display:flex;align-items:center;font-family:'DM Mono',monospace;">${h}</div>`;
+    dateStrings.forEach((checkDate,di)=>{
+      const isTaken=myBookings.some(b=>b.status!=='rejected'&&b.roomId===roomId&&b.date===checkDate&&h>=b.start&&h<b.end);
+      const bg=isTaken?'var(--danger-soft)':'var(--success-soft)';
+      const col=isTaken?'var(--danger)':'var(--success)';
+      const lbl=isTaken?'จอง':'ว่าง';
+      html+=`<div style="background:${bg};color:${col};border-radius:8px;padding:10px 4px;text-align:center;font-size:11px;font-weight:700;cursor:pointer;transition:all 0.2s;border:1px solid ${isTaken?'rgba(155,35,53,0.15)':'rgba(42,122,75,0.15)'};" onmouseover="this.style.transform='scale(1.07)';this.style.boxShadow='0 4px 12px rgba(0,0,0,0.1)'" onmouseout="this.style.transform='scale(1)';this.style.boxShadow='none'">${lbl}</div>`;
+    });
+  });
+  html+=`</div>`;
+  document.getElementById('calendarGrid').innerHTML=html;
+}
+
+// ── TABS ──
+function switchTab(tab,btn){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  ['search','my-bookings','calendar'].forEach(t=>{
+    document.getElementById(`tab-${t}`).style.display=t===tab?'':'none';
+  });
+  if(tab==='my-bookings') renderMyBookings();
+  if(tab==='calendar'){updateCalRoomSelect();renderCalendar();}
+}
+
+function showToast(icon,msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toastIcon').textContent=icon;
+  document.getElementById('toastMsg').textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+document.getElementById('bookingModal').addEventListener('click',function(e){ if(e.target===this) closeModal(); });
+
+// ── AUTH ──
+const users=[
+  {id:1,email:'admin',password:'12345',role:'admin',name:'System Admin'},
+  {id:2,email:'teacher',password:'12345',role:'teacher',name:'อาจารย์'},
+  {id:3,email:'student',password:'12345',role:'student',name:'ชัชชาติ'}
+];
+let currentUser=null;
+
+function login(){
+  const email=document.getElementById('loginEmail').value.trim();
+  const password=document.getElementById('loginPassword').value.trim();
+  const user=users.find(u=>u.email===email&&u.password===password);
+  if(!user){showToast('❌','Email หรือ Password ไม่ถูกต้อง');return;}
+  currentUser=user; localStorage.setItem('currentUser',JSON.stringify(user));
+  setupUserSession(); showToast('✅','เข้าสู่ระบบสำเร็จ');
+}
+function logout(){
+  localStorage.removeItem('currentUser'); currentUser=null;
+  document.getElementById('authOverlay').style.display='flex';
+  const tabBtn=document.getElementById('tabBookingBtn');
+  if(tabBtn) tabBtn.innerHTML='📋 การจองของฉัน';
+  renderRooms(rooms);
+}
+function setupUserSession(){
+  document.getElementById('authOverlay').style.display='none';
+  document.getElementById('navUsername').textContent=currentUser.name;
+  document.getElementById('navAvatar').textContent=currentUser.name.substring(0,2);
+  let roleText='นักศึกษา';
+  const tabBtn=document.getElementById('tabBookingBtn');
+  if(currentUser.role==='teacher'){roleText='อาจารย์';document.getElementById('adminPanel').style.display='none';if(tabBtn) tabBtn.innerHTML='📋 การจองของฉัน';}
+  else if(currentUser.role==='admin'){roleText='Admin';document.getElementById('adminPanel').style.display='block';if(tabBtn) tabBtn.innerHTML='📋 คำขอ';}
+  else{document.getElementById('adminPanel').style.display='none';if(tabBtn) tabBtn.innerHTML='📋 การจองของฉัน';}
+  document.getElementById('roleBadge').textContent=roleText;
+  renderRooms(rooms); renderMyBookings();
+}
+
+// ── ADMIN ROOM FORM ──
+function adminAddRoom(){if(currentUser.role!=='admin'){showToast('⛔','ไม่มีสิทธิ์เข้าถึง');return;}document.getElementById('adminRoomForm').style.display='flex';}
+function closeAdminForm(){document.getElementById('adminRoomForm').style.display='none';}
+function saveRoom(){
+  const roomName=document.getElementById('roomNameInput').value;
+  const building=document.getElementById('buildingInput').value;
+  const floor=parseInt(document.getElementById('floorInput').value);
+  const capacity=parseInt(document.getElementById('capacityInput').value);
+  const wifi=document.getElementById('wifiInput').value;
+  const air=document.getElementById('airInput').value;
+  const projector=document.getElementById('projectorInput').value;
+  const computer=document.getElementById('computerInput').value;
+  const availFrom=document.getElementById('roomAvailFrom').value;
+  const availTo=document.getElementById('roomAvailTo').value;
+  const openTime=document.getElementById('roomOpenTime').value;
+  const closeTime=document.getElementById('roomCloseTime').value;
+  const openDays=['dayMon','dayTue','dayWed','dayThu','dayFri','daySat','daySun'].filter(id=>document.getElementById(id).checked).map(id=>parseInt(document.getElementById(id).value));
+  if(roomName.trim()===''){showToast('⚠️','กรุณากรอกชื่อห้อง');return;}
+  if(!availFrom){showToast('⚠️','กรุณาเลือกวันที่เริ่มเปิดให้จอง');return;}
+  if(openTime>=closeTime){showToast('⚠️','เวลาเปิดต้องน้อยกว่าเวลาปิด');return;}
+  if(availTo&&availTo<availFrom){showToast('⚠️','วันที่สิ้นสุดต้องไม่ก่อนวันเริ่มต้น');return;}
+  if(openDays.length===0){showToast('⚠️','กรุณาเลือกวันเปิดทำการอย่างน้อย 1 วัน');return;}
+  let features=[];
+  if(wifi==='yes') features.push('WiFi');
+  if(air==='yes') features.push('แอร์');
+  if(projector==='yes') features.push('โปรเจกเตอร์');
+  if(computer==='yes') features.push('คอมพิวเตอร์');
+  rooms.push({id:Date.now(),name:roomName,building,floor,capacity,icon:'🏫',features,status:'available',slots:Array(10).fill(0),availFrom,availTo:availTo||null,openTime,closeTime,openDays});
+  updateRoomsStorage(); renderRooms(rooms); closeAdminForm();
+  document.getElementById('roomNameInput').value='';
+  showToast('✅','เพิ่มห้องเรียบร้อย');
+}
+function updateAvailPreview(){
+  const openTime=document.getElementById('roomOpenTime')?.value||'08:00';
+  const closeTime=document.getElementById('roomCloseTime')?.value||'18:00';
+  const availFrom=document.getElementById('roomAvailFrom')?.value;
+  const availTo=document.getElementById('roomAvailTo')?.value;
+  const dayNames={0:'อา',1:'จ',2:'อ',3:'พ',4:'พฤ',5:'ศ',6:'ส'};
+  const dayIds=[{id:'dayMon',v:1},{id:'dayTue',v:2},{id:'dayWed',v:3},{id:'dayThu',v:4},{id:'dayFri',v:5},{id:'daySat',v:6},{id:'daySun',v:0}];
+  const checked=dayIds.filter(d=>document.getElementById(d.id)?.checked).map(d=>dayNames[d.v]);
+  const dayStr=checked.length?checked.join('–'):'ไม่ได้เลือกวัน';
+  const fromStr=availFrom?availFrom:'ยังไม่ระบุ';
+  const toStr=availTo?` ถึง ${availTo}`:' (ไม่มีวันหมดอายุ)';
+  const preview=document.getElementById('previewText');
+  if(preview) preview.textContent=`${dayStr} | ${openTime}–${closeTime} น. | เริ่ม ${fromStr}${toStr}`;
+}
+function adminClearBookings(){
+  if(currentUser.role!=='admin'){showToast('⛔','ไม่มีสิทธิ์เข้าถึง');return;}
+  if(confirm("ต้องการล้างการจองทั้งหมดและรีเซ็ตทุกห้องใช่หรือไม่?")){
+    myBookings=[]; updateBookingsStorage(); updateRoomsStorage();
+    renderRooms(rooms); renderMyBookings();
+    if(document.getElementById('tab-calendar').style.display!=='none') renderCalendar();
+    showToast('🗑️','ล้างข้อมูลเรียบร้อย');
+  }
+}
+function isRoomAvailableOnDate(room,dateStr,startTime,endTime){
+  if(!room.availFrom) return true;
+  if(dateStr<room.availFrom) return false;
+  if(room.availTo&&dateStr>room.availTo) return false;
+  const dayOfWeek=new Date(dateStr).getDay();
+  if(room.openDays&&!room.openDays.includes(dayOfWeek)) return false;
+  if(startTime&&room.openTime&&startTime<room.openTime) return false;
+  if(endTime&&room.closeTime&&endTime>room.closeTime) return false;
+  return true;
+}
+
+window.addEventListener('storage',(event)=>{
+  if(event.key==='savedRooms'){rooms=JSON.parse(event.newValue)||defaultRooms;renderRooms(rooms);if(document.getElementById('tab-calendar').style.display!=='none'){updateCalRoomSelect();renderCalendar();}}
+  if(event.key==='savedBookings'){myBookings=JSON.parse(event.newValue)||defaultBookings;renderMyBookings();}
+});
+
+window.addEventListener('load',()=>{
+  const savedUser=localStorage.getItem('currentUser');
+  if(savedUser){currentUser=JSON.parse(savedUser);setupUserSession();}
+  else{document.getElementById('authOverlay').style.display='flex';}
+  renderRooms(rooms);
+  const triggers=['roomOpenTime','roomCloseTime','roomAvailFrom','roomAvailTo','dayMon','dayTue','dayWed','dayThu','dayFri','daySat','daySun'];
+  triggers.forEach(id=>{const el=document.getElementById(id);if(el) el.addEventListener('change',updateAvailPreview);});
+  const fromEl=document.getElementById('roomAvailFrom');
+  if(fromEl) fromEl.value=today;
+  updateAvailPreview();
+});
+</script>
+</body>
+</html>
+
